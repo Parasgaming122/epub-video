@@ -3,11 +3,54 @@ from bs4 import BeautifulSoup
 import ebooklib
 from ebooklib import epub
 
-def extract_chapters(epub_path):
+import re
+
+def clean_title(filename):
     """
-    Extracts text content from an EPUB file.
-    Returns a list of chapters (strings).
+    Cleans a filename to create a nice title.
+    Example: '1_Chapter-253-Group-Travel.xhtml' -> 'Chapter 253 Group Travel'
     """
+    # Remove extension
+    name, _ = os.path.splitext(filename)
+    # Remove leading numbers and underscores (e.g., '1_')
+    name = re.sub(r'^\d+_', '', name)
+    # Replace hyphens and underscores with spaces
+    name = name.replace('-', ' ').replace('_', ' ')
+    # Clean up multiple spaces
+    name = re.sub(r'\s+', ' ', name).strip()
+    return name
+
+def clean_text(text, settings):
+    """
+    Cleans text based on settings (URLs, custom patterns).
+    """
+    cleaned = text
+    
+    # Remove URLs if enabled
+    if settings.get('remove_urls', True):
+        # Regex for URLs
+        url_pattern = r'https?://\S+|www\.\S+'
+        cleaned = re.sub(url_pattern, '', cleaned)
+        
+    # Remove custom patterns
+    for pattern in settings.get('remove_patterns', []):
+        if pattern:
+            cleaned = re.sub(re.escape(pattern), '', cleaned, flags=re.IGNORECASE)
+            
+    # Clean up multiple spaces/newlines left after removal
+    cleaned = re.sub(r' +', ' ', cleaned)
+    cleaned = re.sub(r'\n\s*\n', '\n\n', cleaned)
+    
+    return cleaned.strip()
+
+def extract_chapters(epub_path, settings=None):
+    """
+    Extracts text content and titles from an EPUB file.
+    Returns a list of dictionaries with 'title' and 'text'.
+    """
+    if settings is None:
+        settings = {}
+        
     try:
         book = epub.read_epub(epub_path)
     except Exception as e:
@@ -30,7 +73,17 @@ def extract_chapters(epub_path):
             cleaned_text = '\n\n'.join(lines)
             
             if cleaned_text:
-                chapters.append(cleaned_text)
+                # Apply smart removal
+                cleaned_text = clean_text(cleaned_text, settings)
+                
+                # Extract title from item name
+                raw_name = os.path.basename(item.get_name())
+                title = clean_title(raw_name)
+                
+                chapters.append({
+                    "title": title,
+                    "text": cleaned_text
+                })
                 
     return chapters
 

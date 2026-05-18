@@ -1,5 +1,6 @@
 from PIL import Image, ImageDraw, ImageFont
 import os
+import re
 
 def create_fallback_image(output_path, title, subtitle=None, size=(1280, 720), bg_color="black", text_color="white"):
     """
@@ -98,7 +99,9 @@ def create_player_image(output_path, title, subtitle, bg_image_path=None, size=(
     draw.text((card_x + 50, card_y + 50), title, fill="black", font=font_title)
     
     # Draw Subtitle (Ch No & Title)
-    draw.text((card_x + 50, card_y + 110), subtitle, fill="black", font=font_sub)
+    # Remove "(Part X)" if present as requested by user
+    clean_subtitle = re.sub(r'\(Part \d+\)', '', subtitle).strip()
+    draw.text((card_x + 50, card_y + 110), clean_subtitle, fill="black", font=font_sub)
     
     # 4. Draw Progress Bar
     bar_x = card_x + 50
