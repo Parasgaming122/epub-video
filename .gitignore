@@ -4,3 +4,7 @@ epub_parser/__pycache__/
 media_generator/__pycache__/
 *.pyc
 output/
+process/
+returnofcultivation.epub
+returnofcultivation.png
+Eternal_First_God.epub

@@ -46,5 +46,109 @@ def create_fallback_image(output_path, title, subtitle=None, size=(1280, 720), b
     print(f"Fallback image created: {output_path}")
     return True
 
+def create_player_image(output_path, title, subtitle, bg_image_path=None, size=(1280, 720)):
+    """
+    Creates a premium "media player" style image with text and UI elements.
+    
+    Args:
+        output_path (str): Path to save the image.
+        title (str): Main title (e.g., Novel Name).
+        subtitle (str): Subtitle (e.g., Chapter No and Title).
+        bg_image_path (str): Path to background image (optional).
+        size (tuple): Image dimensions.
+    """
+    # 1. Load or create background
+    if bg_image_path and os.path.exists(bg_image_path):
+        try:
+            img = Image.open(bg_image_path).resize(size)
+        except Exception as e:
+            print(f"Error loading background image: {e}")
+            img = Image.new('RGB', size, color='black')
+    else:
+        img = Image.new('RGB', size, color='black')
+        
+    # We need RGBA to draw semi-transparent shapes
+    img = img.convert('RGBA')
+    draw = ImageDraw.Draw(img)
+    
+    # 2. Draw card
+    # Center a card of size 600x400
+    card_w, card_h = 600, 400
+    card_x = (size[0] - card_w) // 2
+    card_y = (size[1] - card_h) // 2
+    
+    # Draw rounded rectangle for card
+    card_xy = [card_x, card_y, card_x + card_w, card_y + card_h]
+    # Pillow supports rounded_rectangle in newer versions
+    try:
+        draw.rounded_rectangle(card_xy, radius=20, fill=(255, 255, 255, 220))
+    except AttributeError:
+        # Fallback to normal rectangle if rounded is not supported
+        draw.rectangle(card_xy, fill=(255, 255, 255, 220))
+    
+    # 3. Draw Text
+    try:
+        font_title = ImageFont.truetype("arial.ttf", 40)
+        font_sub = ImageFont.truetype("arial.ttf", 25)
+    except IOError:
+        font_title = ImageFont.load_default()
+        font_sub = ImageFont.load_default()
+        
+    # Draw Title (Novel Name)
+    draw.text((card_x + 50, card_y + 50), title, fill="black", font=font_title)
+    
+    # Draw Subtitle (Ch No & Title)
+    draw.text((card_x + 50, card_y + 110), subtitle, fill="black", font=font_sub)
+    
+    # 4. Draw Progress Bar
+    bar_x = card_x + 50
+    bar_y = card_y + 180
+    bar_w = card_w - 100
+    bar_h = 6
+    
+    # Background line
+    try:
+        draw.rounded_rectangle([bar_x, bar_y, bar_x + bar_w, bar_y + bar_h], radius=3, fill="#D3D3D3")
+        # Progress line (simulated 30% progress)
+        draw.rounded_rectangle([bar_x, bar_y, bar_x + bar_w // 3, bar_y + bar_h], radius=3, fill="#4A4A4A")
+    except AttributeError:
+        draw.rectangle([bar_x, bar_y, bar_x + bar_w, bar_y + bar_h], fill="#D3D3D3")
+        draw.rectangle([bar_x, bar_y, bar_x + bar_w // 3, bar_y + bar_h], fill="#4A4A4A")
+    
+    # 5. Draw simple shapes for controls
+    # Play button (circle + triangle)
+    play_center_x = card_x + card_w // 2
+    play_center_y = card_y + 280
+    play_radius = 35
+    
+    # Circle
+    draw.ellipse([play_center_x - play_radius, play_center_y - play_radius, 
+                  play_center_x + play_radius, play_center_y + play_radius], 
+                 outline="black", width=3)
+                 
+    # Triangle (Play symbol)
+    tri_points = [
+        (play_center_x - 10, play_center_y - 15),
+        (play_center_x - 10, play_center_y + 15),
+        (play_center_x + 15, play_center_y)
+    ]
+    draw.polygon(tri_points, fill="black")
+    
+    # Prev symbol
+    prev_x = play_center_x - 100
+    draw.polygon([(prev_x, play_center_y), (prev_x + 15, play_center_y - 10), (prev_x + 15, play_center_y + 10)], fill="black")
+    draw.line([(prev_x, play_center_y - 10), (prev_x, play_center_y + 10)], fill="black", width=3)
+    
+    # Next symbol
+    next_x = play_center_x + 100
+    draw.polygon([(next_x, play_center_y), (next_x - 15, play_center_y - 10), (next_x - 15, play_center_y + 10)], fill="black")
+    draw.line([(next_x, play_center_y - 10), (next_x, play_center_y + 10)], fill="black", width=3)
+    
+    # Convert back to RGB for saving
+    img = img.convert('RGB')
+    img.save(output_path)
+    print(f"Player image created: {output_path}")
+    return True
+
 if __name__ == "__main__":
     print("Image generator module loaded.")

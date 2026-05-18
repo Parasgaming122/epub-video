@@ -71,6 +71,34 @@ def split_text(text, max_words=5000):
         
     return chunks
 
+def parse_range(range_str, max_len):
+    """
+    Parses a range string like '1-10' or '1,2,3' or 'all' into a list of indices.
+    Assumes 1-based indexing from user input and returns 0-based indices.
+    """
+    if range_str.lower() == 'all':
+        return list(range(max_len))
+        
+    indices = []
+    parts = range_str.split(',')
+    for part in parts:
+        part = part.strip()
+        if '-' in part:
+            try:
+                start, end = map(int, part.split('-'))
+                # Convert to 0-indexed
+                indices.extend(range(start - 1, end))
+            except ValueError:
+                print(f"Skipping invalid range: {part}")
+        else:
+            try:
+                indices.append(int(part) - 1)
+            except ValueError:
+                print(f"Skipping invalid index: {part}")
+            
+    # Filter out invalid indices and duplicates
+    return sorted(list(set([i for i in indices if 0 <= i < max_len])))
+
 if __name__ == "__main__":
     # Quick test if run directly
     print("Parser module loaded.")
