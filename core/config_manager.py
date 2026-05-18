@@ -54,6 +54,14 @@ def load_config(novel_name=None, config_path="config.ini"):
     else:
         settings['remove_patterns'] = []
         
+    # Integers
+    for key in ['card_width', 'card_height']:
+        if key in settings:
+            try:
+                settings[key] = int(settings[key])
+            except ValueError:
+                print(f"Warning: Invalid integer for {key} in config. Using string value.")
+        
     return settings
 
 if __name__ == "__main__":

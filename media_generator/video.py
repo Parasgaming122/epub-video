@@ -1,7 +1,7 @@
 import subprocess
 import os
 
-def create_video(image_path, audio_path, output_path):
+def create_video(image_path, audio_path, output_path, preset="ultrafast"):
     """
     Creates a 1 FPS video from a static image and audio file using FFmpeg.
     
@@ -9,6 +9,7 @@ def create_video(image_path, audio_path, output_path):
         image_path (str): Path to the static image.
         audio_path (str): Path to the audio file (MP3).
         output_path (str): Path to save the output video (MP4).
+        preset (str): FFmpeg speed preset (e.g., 'ultrafast').
     """
     # FFmpeg command for 1 FPS video with static image
     command = [
@@ -19,6 +20,7 @@ def create_video(image_path, audio_path, output_path):
         '-i', image_path,
         '-i', audio_path,
         '-c:v', 'libx264',
+        '-preset', preset,
         '-tune', 'stillimage',
         '-c:a', 'aac',
         '-b:a', '192k',

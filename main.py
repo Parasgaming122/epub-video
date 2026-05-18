@@ -127,11 +127,11 @@ def main():
             print("    Generating UI image...")
             # We pass the clean title. image_gen.py will remove (Part X) if we accidentally passed it,
             # but here we pass the clean ch_title directly.
-            create_player_image(image_path, final_title, ch_title, final_bg_path)
+            create_player_image(image_path, final_title, ch_title, final_bg_path, settings=settings)
             
             # Create Video
             print("    Muxing into video...")
-            success = create_video(image_path, audio_path, video_path)
+            success = create_video(image_path, audio_path, video_path, preset=settings.get('ffmpeg_preset', 'ultrafast'))
             
             # Cleanup intermediate files to save space
             if success:
