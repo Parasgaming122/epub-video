@@ -1,1 +1,6 @@
 .agent/
+core/__pycache__/
+epub_parser/__pycache__/
+media_generator/__pycache__/
+*.pyc
+output/
